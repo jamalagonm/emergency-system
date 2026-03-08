@@ -1,0 +1,62 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: notification-service
+
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:admin}
+    password: ${SPRING_RABBITMQ_PASSWORD:admin123}
+    listener:
+      simple:
+        # Reintentos automáticos
+        retry:
+          enabled: true
+          initial-interval: 2000
+          max-attempts: 3
+          multiplier: 2.0
+        # Un mensaje a la vez para garantizar orden
+        concurrency: 1
+        max-concurrency: 3
+        # ACK auto (gestionado por Spring retry)
+        acknowledge-mode: auto
+
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+# Custom
+app:
+  mail:
+    to: ${MAIL_TO:destinatario@ejemplo.com}
+    from: ${MAIL_USERNAME}
+  rabbitmq:
+    exchange: emergency-exchange
+    queue: emergency-queue
+    routing-key: emergency.alert
+
+logging:
+  level:
+    com.emergency: INFO
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [notification-service] %-5level %logger{36} - %msg%n"

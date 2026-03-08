@@ -1,0 +1,35 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: emergency-api
+
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:admin}
+    password: ${SPRING_RABBITMQ_PASSWORD:admin123}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+# Custom
+app:
+  instance-name: ${INSTANCE_NAME:default}
+  rabbitmq:
+    exchange: emergency-exchange
+    queue: emergency-queue
+    routing-key: emergency.alert
+
+logging:
+  level:
+    com.emergency: INFO
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [${INSTANCE_NAME:default}] %-5level %logger{36} - %msg%n"
